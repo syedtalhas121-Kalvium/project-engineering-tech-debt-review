@@ -1,18 +1,26 @@
-let users = [
-  { id: 1, name: "John" },
-  { id: 2, name: "Jane" }
-];
+function createUserRepository(seed = [
+  { id: 1, name: 'John' },
+  { id: 2, name: 'Jane' }
+]) {
+  const users = new Map(seed.map((user) => [user.id, { ...user }]));
+  let nextId = Math.max(0, ...users.keys()) + 1;
 
-async function getAllUsers() {
-  return users;
+  return {
+    async getAll() {
+      return [...users.values()].map((user) => ({ ...user }));
+    },
+
+    async findById(id) {
+      const user = users.get(id);
+      return user ? { ...user } : null;
+    },
+
+    async create({ name }) {
+      const user = { id: nextId++, name, createdAt: new Date().toISOString() };
+      users.set(user.id, user);
+      return { ...user };
+    }
+  };
 }
 
-async function saveUser(user) {
-  user.id = users.length + 1; // ❌ bad id generation
-  users.push(user);
-}
-
-module.exports = {
-  getAllUsers,
-  saveUser
-};
+module.exports = { createUserRepository };
